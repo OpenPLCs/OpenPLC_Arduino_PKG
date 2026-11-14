@@ -1,7 +1,7 @@
 /*
  * SystemLED -- the system indicator LED.
  *
- * What it does: blinks the system LED once a second.
+ * What it does: blinks LED3, the system LED, once a second.
  * Connect: nothing.
  * Expect: the LED on and off for half a second each, and "on" / "off" on the
  *   Serial Monitor in step with it.
@@ -10,7 +10,7 @@
 
 OPENPLC_APP_VERSION(1, 0, 0);
 
-const int led = PE2;  // system LED, on when high
+const int led = PE2;  // LED3, on when high
 
 void printBanner() {
   Serial.println("SystemLED: blinks once a second.");

@@ -12,9 +12,10 @@
  *
  * Board: the KNX TP bus on the KNX terminals.
  * ETS: import the product, press the BOOT0 button once while this sketch runs
- *   (the system LED stays on), program the individual address, download, and
+ *   (LED3 stays on), program the individual address, download, and
  *   link group addresses to the objects. Steps in the OpenPLC_ETS_Prod README.
- *   Do not hold BOOT0 while powering up: that enters the upload mode.
+ *   Do not hold BOOT0 while switching on: it is also the chip's boot pin and
+ *   keeps the bootloader from starting.
  *
  * Expect, on the Serial Monitor:
  *   "KNX: address 1.1.20, configured" (or "not configured" before ETS), then

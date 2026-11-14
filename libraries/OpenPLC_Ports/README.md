@@ -52,7 +52,6 @@ One example per port of the OpenPLC board. Open one from
 | `CAN_Counter` | CAN |
 | `SD_ReadWrite` | SD card |
 | `SD_FileReceive` | SD card: a file sent from the PC over USB (YMODEM) |
-| `FixtureDemo` | Not a port: the production fixture's step 6. Speaks the fixture panel's `pt.*` protocol on RS232 and reaches every port through this package |
 
 KNX and the external SDRAM have their own libraries, `OpenPLC_KNX` and
 `OpenPLC_SDRAM`, with their own examples.

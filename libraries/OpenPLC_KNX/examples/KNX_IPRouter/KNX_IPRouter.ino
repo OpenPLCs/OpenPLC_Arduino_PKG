@@ -5,9 +5,10 @@
  * Board: the KNX TP bus, with its power
  *   supply, on the KNX terminals; the Ethernet port on the same network as
  *   the ETS PC.
- * ETS: press the BOOT0 button once while this sketch runs (the system LED
+ * ETS: press the BOOT0 button once while this sketch runs (LED3
  *   stays on) and program the individual address. A router has no group
- *   objects. Do not hold BOOT0 while powering up: that enters the upload mode.
+ *   objects. Do not hold BOOT0 while switching on: it is also the chip's boot
+ *   pin and keeps the bootloader from starting.
  *
  * Expect, on the Serial Monitor (on the board's USB port):
  *   "KNX IP router, address 1.1.1, not configured" before ETS, the address

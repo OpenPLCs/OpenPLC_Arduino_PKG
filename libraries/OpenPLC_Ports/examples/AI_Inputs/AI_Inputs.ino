@@ -4,7 +4,8 @@
  * What it does: prints AI1 in millivolts and AI2 in milliamps once a second,
  *   corrected with this board's calibration from the production fixture.
  * Connect: a 0..10 V source on AI1, a 0..20 mA source on AI2.
- *   Both need their solder jumpers closed on the board, or they read about 0.
+ *   Both need their solder jumpers closed on the board; with them open the
+ *   input pin floats and the reading means nothing.
  * Expect: first a line saying whether the board is calibrated, then the
  *   printed values follow the source (full scale 10000 mV and 20 mA). An
  *   uncalibrated board still reads, with the nominal conversion.

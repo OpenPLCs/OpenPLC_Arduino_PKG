@@ -11,7 +11,8 @@
  *   any line typed during a run stops it, every relay open.
  * Over 100 rounds or under 1000 ms is still set, with a "warning:" line:
  * relay contacts wear with every switching. The relays are Hongfa
- * HF41F/005-HST; its datasheet rates contact life at 1 s on, 9 s off.
+ * HF41F/005-HST: 1e7 operations unloaded; the datasheet gives no electrical
+ * life for their AgSnO2 contacts.
  * Connect: nothing needed -- you hear each relay click. To check the contact,
  *   put a multimeter (continuity) across that relay's terminals.
  * Expect: one click on and one click off per relay, in order, then quiet;
@@ -121,7 +122,7 @@ void command(String s) {
     Serial.print(closedMs);
     Serial.println(" ms");
     if (closedMs < WARN_MS) {
-      Serial.println("warning: under 1000 ms -- the relay life is rated at 1 s on, 9 s off");
+      Serial.println("warning: under 1000 ms -- fast switching wears the relay contacts");
     }
     return;
   }

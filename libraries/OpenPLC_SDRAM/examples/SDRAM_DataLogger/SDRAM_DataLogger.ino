@@ -124,7 +124,7 @@ void dumpStats() {
 
   // Walk the whole ring. 16 M reads is slow enough to notice -- a control loop
   // with real work in it should do this in slices, not in one go.
-  uint32_t sum = 0;
+  uint64_t sum = 0;
   uint16_t lo = 0xFFFF, hi = 0;
   for (size_t i = 0; i < have; i++) {
     uint16_t v = history[i];
@@ -142,7 +142,7 @@ void dumpStats() {
   Serial.print("min/mean/max: ");
   Serial.print(lo);
   Serial.print(" / ");
-  Serial.print(sum / have);
+  Serial.print((uint32_t)(sum / have));
   Serial.print(" / ");
   Serial.println(hi);
 }

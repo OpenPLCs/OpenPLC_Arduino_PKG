@@ -20,7 +20,7 @@ if ! grep -l "OPENPLC_APP_VERSION" "$BUILD_SOURCE_PATH"/*.ino >/dev/null 2>&1; t
   echo "" >&2
   echo "      OPENPLC_APP_VERSION(1, 0, 0);" >&2
   echo "" >&2
-  echo "  Without it the board cannot tell whether an upload is newer or" >&2
+  echo "  Without it the upload tool cannot tell whether an upload is newer or" >&2
   echo "  older than the firmware it is already running." >&2
   echo "" >&2
   exit 1

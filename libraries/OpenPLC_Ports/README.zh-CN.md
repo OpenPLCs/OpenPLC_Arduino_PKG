@@ -43,7 +43,6 @@ OpenPLC 板子每个端口一个例程。从 **文件 ▸ 示例 ▸ OpenPLC_Por
 | `CAN_Counter` | CAN |
 | `SD_ReadWrite` | SD 卡 |
 | `SD_FileReceive` | SD 卡：PC 经 USB 发来的文件（YMODEM） |
-| `FixtureDemo` | 不是端口：产线工装的第 6 步。在 RS232 上讲工装面板的 `pt.*` 协议，每个端口都经本板卡包访问 |
 
 KNX 和外部 SDRAM 有各自的库 `OpenPLC_KNX` 和 `OpenPLC_SDRAM`，例程也在各自的库里。
 

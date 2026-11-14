@@ -54,10 +54,8 @@ OPEN-PLC.menu.pnum.PLC_H743.build.extra_flags=-DUSB_CDC_TRANSMIT_TIMEOUT=20 -DLA
 
 # USB connectivity. CDC (no generic 'Serial') is for Renode, where Serial is
 # read on UART4 (Renode does not model USB).
-OPEN-PLC.menu.usb.CDCgen=CDC (generic 'Serial' supersede U(S)ART)
+OPEN-PLC.menu.usb.CDCgen=USB (Serial)
 OPEN-PLC.menu.usb.CDCgen.build.enable_usb={build.usb_flags} -DUSBD_USE_CDC
-OPEN-PLC.menu.usb.CDC=CDC (no generic 'Serial')
-OPEN-PLC.menu.usb.CDC.build.enable_usb={build.usb_flags} -DUSBD_USE_CDC -DDISABLE_GENERIC_SERIALUSB
 
 # Upload menu
 
