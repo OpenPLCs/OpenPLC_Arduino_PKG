@@ -1,6 +1,8 @@
 #include "Arduino.h"
 #include "openplc_syslog.h"
 #include <string.h>
+#include "boot_fault.h"   /* decision 208: the last fault stop */
+#include "fault_stop.h"   /* decision 208: outputs safe, LED3, stop */
 
 #if defined(USBCON) && defined(USBD_USE_CDC)
   #include "usbd_cdc_if.h"
@@ -273,7 +275,13 @@ static size_t put_hex(char *out, size_t n, const char *name, uint32_t v)
 }
 
 /* frame: the exception stack frame (r0 r1 r2 r3 r12 lr pc xpsr). No printf:
- * the fault may have hit inside it. */
+ * the fault may have hit inside it.
+ *
+ * Decision 208 ($PROD/docs/tables/DECISIONS.md): a fault stops the board the
+ * way a PLC does -- the [FAULT] line, the last fault noted in SRAM4
+ * (boot_fault.h, readable after RESET), every output safe and LED3 blinking
+ * (fault_stop.h) -- and waits for RESET or a power cut. It does not reset and
+ * rerun the sketch by itself. */
 extern "C" __attribute__((used, noreturn)) void openplc_fault_report(const uint32_t *frame, uint32_t kind)
 {
   static const char *const names[] = {"HardFault", "MemManage", "BusFault", "UsageFault"};
@@ -288,7 +296,9 @@ extern "C" __attribute__((used, noreturn)) void openplc_fault_report(const uint3
   n = put_hex(line, n, " hfsr", SCB->HFSR);
   n = put_hex(line, n, " bfar", SCB->BFAR);
   (void)boot_log_write(line, n);
-  NVIC_SystemReset();
+  /* The bootloader has written the handoff area since power-on, so it reads. */
+  boot_fault_note((uint8_t)((kind & 3U) + 1U), frame[6], true);
+  fault_stop();
 }
 
 /* Picks the stack the frame was pushed on and hands it over. Basic asm only:
