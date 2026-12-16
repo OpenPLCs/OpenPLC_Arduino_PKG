@@ -8,17 +8,26 @@ bundled one), the board package installed in the IDE, cmake and a host C/C++
 compiler for the CTest cases (T2-21, T3-xx). A missing tool is reported as SKIP by name, never as PASS.
 Paths and variables: tests/_common.py.
 
+Every run writes its result, dated and with this repo's commit, to
+Output/selfcheck/<YYYYMMDD-HHMMSS>.json (gitignored; the last RESULTS_KEPT are
+kept), in the format OpenPLC_Test's selfcheck writes. The docs' status check
+(P7) reads it: a case the status table marks as passing whose latest run here
+failed is reported there.
+
 Exit 0 = nothing failed, 1 = something failed.
 """
 
 import argparse
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
-from _common import TESTS, Section, arduino_cli, core_live
+from _common import REPO, TESTS, Section, arduino_cli, core_live
 
 STEPS = [
     ("P3", "the installed board package matches this repo", ["check_core_sync.py"], False),
@@ -75,12 +84,72 @@ def run_ctest():
                              cwd=str(TESTS))
         results.append((step, what, "PASS" if rc == 0 else "FAIL (exit %d)" % rc, ""))
 
+RESULT_DIR = REPO / "Output" / "selfcheck"
+RESULTS_KEPT = 30
+
+_ID = r"T\d-\d\d[a-z]?"
+_RANGE = re.compile(r"(%s)(?:\s*(?:-|–|\.\.)\s*(%s))?" % (_ID, _ID))
+
+
+def cases_of(step_id, name):
+    """The case ids one step stands for: its label and the ids its name lists,
+    ranges (T3-07..T3-12) expanded."""
+    out = []
+    for m in _RANGE.finditer(step_id + " " + name):
+        lo, hi = m.group(1), m.group(2)
+        out.append(lo)
+        if not hi:
+            continue
+        a, b = re.match(r"(T\d-)(\d\d)([a-z]?)", lo).groups(), re.match(r"(T\d-)(\d\d)([a-z]?)", hi).groups()
+        if a[0] == b[0] and a[1] == b[1] and a[2] and b[2]:
+            out += ["%s%s%s" % (a[0], a[1], chr(c)) for c in range(ord(a[2]), ord(b[2]) + 1)]
+        elif a[0] == b[0] and not a[2] and not b[2] and 0 < int(b[1]) - int(a[1]) < 20:
+            out += ["%s%02d" % (a[0], n) for n in range(int(a[1]), int(b[1]) + 1)]
+        else:
+            out.append(hi)
+    return sorted(set(out))
+
+
+def commit_of(path):
+    """HEAD of a repo, "+dirty" when its work tree has changes; "" when it is not a git clone."""
+    try:
+        head = subprocess.run(["git", "-C", str(path), "rev-parse", "--short=12", "HEAD"],
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True).stdout.strip()
+        dirty = subprocess.run(["git", "-C", str(path), "status", "--porcelain", "--untracked-files=no"],
+                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True).stdout.strip()
+    except OSError:
+        return ""
+    return head + ("+dirty" if head and dirty else "")
+
+
+def write_result(started, full):
+    """The dated result file P7 reads; returns its path."""
+    RESULT_DIR.mkdir(parents=True, exist_ok=True)
+    commit = commit_of(REPO)
+    doc = {
+        "schema": 1,
+        "entry": "OpenPLC_Arduino_PKG tests/selfcheck.py" + (" --full" if full else ""),
+        "started_at": started.isoformat(timespec="seconds"),
+        "ended_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "commits": {"CORE_REPO": commit} if commit else {},
+        "steps": [{"id": step, "name": what, "state": state.split()[0],
+                   "note": " ".join(filter(None, (state.partition(" ")[2].strip("()"), note))),
+                   "cases": cases_of(step, what)}
+                  for step, what, state, note in results],
+    }
+    path = RESULT_DIR / ("%s.json" % started.strftime("%Y%m%d-%H%M%S"))
+    path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    for old in sorted(RESULT_DIR.glob("????????-??????.json"))[:-RESULTS_KEPT]:
+        old.unlink()
+    return path
+
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--full", action="store_true", help="also run P5 (about 45 minutes)")
     args = ap.parse_args()
 
+    started = datetime.now().astimezone()
     for step, what, script, needs_cli in STEPS:
         if step == "P5" and not args.full:
             results.append((step, what, "SKIP", "--full only"))
@@ -92,6 +161,10 @@ def main():
     for step, what, state, note in results:
         print("%-6s %-62s %s%s" % (step, what, state, ("  (%s)" % note) if note else ""))
     failed = [r for r in results if r[2].startswith("FAIL")]
+    try:
+        print("\nresult written to %s" % write_result(started, args.full))
+    except OSError as e:
+        print("\ncould not write the result file: %s" % e)
     print("\n%s" % ("%d failed" % len(failed) if failed else "nothing failed"))
     return 1 if failed else 0
 

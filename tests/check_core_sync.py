@@ -19,11 +19,12 @@ from _common import REPO, Fail, Ok, Section, Warn, core_live
 #   tools/discovery/bin/  Go build output; the sources next to it are enough
 #   *~                    editor backups
 #   .vscode/              per-machine editor files, gitignored here
+#   Output/               the selfcheck's dated result files, gitignored here
 #   .gitignore .gitattributes tests/
 #                         repo-only: they never ship inside the board package
 # re.I so a case-only rename does not turn the check red.
 SKIP = re.compile(
-    r'^(installed\.json|\.gitignore$|\.gitattributes$|tests[\\/]|\.vscode[\\/]'
+    r'^(installed\.json|\.gitignore$|\.gitattributes$|tests[\\/]|\.vscode[\\/]|Output[\\/]'
     r'|tools[\\/]discovery[\\/]bin[\\/])|~$', re.I)
 
 

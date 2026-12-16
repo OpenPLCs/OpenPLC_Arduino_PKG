@@ -7,3 +7,5 @@ Debug/
 tests/build/
 tests/CMakeUserPresets.json
 __pycache__/
+# Dated result files of tests/selfcheck.py, read by the docs' P7.
+Output/
