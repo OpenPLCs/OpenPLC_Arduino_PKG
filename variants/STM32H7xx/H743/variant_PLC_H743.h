@@ -233,8 +233,9 @@
 /* Facts: $PROD/docs/hardware/HARDWARE-FACTS.md "KNX 接口", "PG9 就是 BOOT0 网" */
 #define KNX_PROG_KEY    PG9    /* Programming button, pressed = high; BOOT0 net */
 #define KNX_PROG_LED    PG11   /* Programming LED line - no LED fitted     */
-#define KNX_TP_OK       PD7    /* KNX bus status: HIGH = bus operational    */
-#define KNX_TP_VCC_OK   PH12   /* KNX transceiver VCC OK                   */
+#define KNX_TP_OK       PD7    /* STKNX KNX_OK; reads LOW on this board    */
+                               /* whatever the bus does: not a bus status  */
+#define KNX_TP_VCC_OK   PH12   /* STKNX VCC OK; HIGH = KNX bus powered     */
 
 /*-------- RS232 - Upper Deck Klemmblock C ---------------------------------*/
 /* USART3 AF7 - Terminals: C05=TxD, C06=RxD                                */
