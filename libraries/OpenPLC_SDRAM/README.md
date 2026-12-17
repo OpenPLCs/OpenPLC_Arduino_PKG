@@ -47,7 +47,11 @@ Anything that must outlive a power-down belongs in flash or on the SD card.
 
 ## How fast it is
 
-Measured 2026-10-14 on the board, as shipped (480 MHz, D-cache off, MPU off),
+Measured 2026-10-14 on the board with the clock setup of that time (CPU
+480 MHz, SDRAM clock 120 MHz, D-cache off, MPU off). Since 2026-12-17 the
+board package uses the bootloader's clock setup (CPU 400 MHz, SDRAM clock
+100 MHz, the one the SDRAM's datasheet timings allow), so expect the figures
+below to drop by up to a sixth until they are measured again. Values in
 MiB/s; method in `OpenPLC_Test/onboard/sdram/RAM_Speed`.
 
 | | DTCM | AXI SRAM (normal variables) | SDRAM |

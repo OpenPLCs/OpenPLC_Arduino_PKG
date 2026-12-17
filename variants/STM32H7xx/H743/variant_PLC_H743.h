@@ -509,6 +509,12 @@
 #if !defined(SD_BUS_WIDE)
   #define SD_BUS_WIDE           SDMMC_BUS_WIDE_1B
 #endif
+/* SDMMC clock divider as the fixture firmware sets it (TestCase/SD/sd_test.c):
+ * 0, so the HAL picks the fastest the card allows from the 50 MHz kernel
+ * clock (25 MHz default speed, 50 MHz high speed). */
+#if !defined(SD_CLK_DIV)
+  #define SD_CLK_DIV            0
+#endif
 /* Needed by the OpenPLC_Ports CAN wrapper (FDCAN1 on PB9 / PI9). */
 #if !defined(HAL_FDCAN_MODULE_DISABLED)
   #define HAL_FDCAN_MODULE_ENABLED

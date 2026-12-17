@@ -1,4 +1,5 @@
 #include "ethernetif.h"
+#include "eth_tx_nowait.h"
 #include "openplc_rng.h"
 #include "Arduino.h"
 #include "openplc_net.h"
@@ -43,6 +44,9 @@ void openplc_net_init(void)
   openplc_rng_seed_rand();
   lwip_init();
   netif_add(&gnetif, &ipaddr, &netmask, &gw, NULL, &ethernetif_init, &ethernet_input);
+  /* Send without waiting for the DMA, as the bootloader and the fixture
+   * firmware do (decision 254). */
+  EthTxNoWait_Install(&gnetif);
   netif_set_default(&gnetif);
   netif_set_up(&gnetif);
   netif_set_link_callback(&gnetif, ethernet_link_status_updated);
@@ -57,6 +61,7 @@ void openplc_net_process(void)
     return;
   }
 
+  EthTxNoWait_Release();
   if (ethernetif_rx_event_pending()) {
     ethernetif_rx_event_clear();
     ethernetif_input(&gnetif);

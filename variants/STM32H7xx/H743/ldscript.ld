@@ -173,14 +173,19 @@ SECTIONS
   /* LwIP DMA descriptors and RX pool in D2 SRAM.
    *
    * Kept identical to the bootloader's STM32H743IIKX_FLASH.ld, including the
-   * order and the pool depth:
+   * order, the counts and the pool depth (decision 254); case P2 compares the
+   * three addresses:
    *
    *   0x30000000  lwIP heap       131048 + 24            = 131072 B -> 0x3001FFFF
-   *   0x30020000  Rx descriptors  ETH_RX_DESC_CNT(4)  * 24 =    96 B -> 0x3002005F
-   *   0x30020060  Tx descriptors  ETH_TX_DESC_CNT(4)  * 24 =    96 B -> 0x300200BF
-   *   0x30020100  Rx pbuf pool    ETH_RX_BUFFER_CNT(12) * sizeof(RxBuff_t)(32+1536)
-   *                                                      = 18816 B -> 0x30024A7F
-   *   0x30024A80  free: 141K, contiguous
+   *   0x30020000  Rx descriptors  ETH_RX_DESC_CNT(32) * 24 =   768 B -> 0x300202FF
+   *   0x30020300  Tx descriptors  ETH_TX_DESC_CNT(16) * 24 =   384 B -> 0x3002047F
+   *   0x30020800  Rx pbuf pool    ETH_RX_BUFFER_CNT(48) * sizeof(RxBuff_t)(32+1536)
+   *                                                      = 75264 B -> 0x30032DFF
+   *   0x30032E00  free: 84K, contiguous
+   *
+   * The descriptors' MPU region (variants/STM32H7xx/H743/mpu_config.c, the
+   * bootloader's) is the 2K at 0x30020000; the pool starts after it, in
+   * ordinary memory.
    *
    * The heap comes first because an MPU region must be aligned to its own size:
    * the 128K region that marks the heap non-cacheable can only start at
@@ -190,19 +195,23 @@ SECTIONS
    * lwIP adds two 12-byte sentinel headers, and STM32lwipopts.h's MEM_SIZE
    * 131048 is picked so that 131048 + 24 is exactly 128K.
    *
-   * An overlap here is silent: the lwIP heap is a raw pointer, not a linker
-   * section, so ld cannot catch it. Recompute before moving anything.
+   * An overlap here is silent for the heap: it is a raw pointer, not a linker
+   * section, so ld cannot catch it. The ASSERTs catch the descriptors and the
+   * pool outgrowing their slots.
    */
   .lwip_sec (NOLOAD) :
   {
     . = ABSOLUTE(0x30020000);
     *(.RxDecripSection)
+    ASSERT(. <= 0x30020300, "Ethernet Rx descriptors run into the Tx descriptors");
 
-    . = ABSOLUTE(0x30020060);
+    . = ABSOLUTE(0x30020300);
     *(.TxDecripSection)
+    ASSERT(. <= 0x30020800, "Ethernet Tx descriptors run out of their 2K MPU region");
 
-    . = ABSOLUTE(0x30020100);
+    . = ABSOLUTE(0x30020800);
     *(.Rx_PoolSection)
+    ASSERT(. <= 0x30048000, "Ethernet Rx pool runs past the end of RAM_D2");
   } >RAM_D2
   /DISCARD/ :
   {

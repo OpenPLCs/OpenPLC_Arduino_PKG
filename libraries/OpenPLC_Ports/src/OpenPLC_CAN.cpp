@@ -50,8 +50,8 @@ bool OpenPLC_CAN_Class::begin(uint32_t bitrate)
   }
   end();
 
-  /* The Arduino clock setup runs on HSI and leaves HSE off; the timing table
-   * needs HSE. */
+  /* The timing table needs HSE as the kernel clock. SystemClock_Config()
+   * already runs the PLL from HSE; this is a no-op unless HSE was stopped. */
   enableClock(HSE_CLOCK);
   RCC_PeriphCLKInitTypeDef p = {};
   p.PeriphClockSelection = RCC_PERIPHCLK_FDCAN;

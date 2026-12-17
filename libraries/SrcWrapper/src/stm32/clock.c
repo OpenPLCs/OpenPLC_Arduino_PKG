@@ -116,7 +116,14 @@ void enableClock(sourceClock_t source)
     case LSE_CLOCK:
       if (__HAL_RCC_GET_FLAG(RCC_FLAG_LSERDY) == RESET) {
 #ifdef __HAL_RCC_LSEDRIVE_CONFIG
+#if defined(ARDUINO_PLC_H743)
+        /* The bootloader's drive level (OpenPLC board: XTAL2, 1.5 pF load caps);
+         * SystemClock_Config() starts LSE the same way, so this only runs if
+         * it was stopped since. */
+        __HAL_RCC_LSEDRIVE_CONFIG(RCC_LSEDRIVE_MEDIUMLOW);
+#else
         __HAL_RCC_LSEDRIVE_CONFIG(RCC_LSEDRIVE_LOW);
+#endif
 #endif
         RCC_OscInitStruct.OscillatorType =  RCC_OSCILLATORTYPE_LSE;
         RCC_OscInitStruct.LSEState = RCC_LSE_ON;

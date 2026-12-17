@@ -79,6 +79,10 @@ static void openplc_diag_tick()
 
 
 
+#if defined(ARDUINO_PLC_H743)
+extern "C" void MPU_Config(void);
+#endif
+
 // Force init to be called *first*, i.e. before static object allocation.
 // Otherwise, statically allocated objects that need HAL may fail.
 __attribute__((constructor(101))) void premain()
@@ -90,6 +94,16 @@ __attribute__((constructor(101))) void premain()
   // Required by FreeRTOS, see http://www.freertos.org/RTOS-Cortex-M3-M4.html
 #ifdef NVIC_PRIORITYGROUP_4
   HAL_NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
+#endif
+  /* MemManage, BusFault and UsageFault each take their own vector, as in the
+   * bootloader, so a fault report names the fault instead of "HardFault"
+   * (openplc_syslog.cpp has a handler for all four). */
+  SCB->SHCSR |= SCB_SHCSR_MEMFAULTENA_Msk | SCB_SHCSR_BUSFAULTENA_Msk
+              | SCB_SHCSR_USGFAULTENA_Msk;
+#if defined(ARDUINO_PLC_H743)
+  /* The bootloader's MPU regions (variants/STM32H7xx/H743/mpu_config.c);
+   * before the caches, as in the bootloader. */
+  MPU_Config();
 #endif
 #if (__CORTEX_M == 0x07U)
   // Defined in CMSIS core_cm7.h

@@ -4,9 +4,10 @@
  * The controller setup, the power-up sequence and the pin map below are ported
  * from the bootloader's Core/Src/fmc.c in OpenPLC_BootLoader, which drives this
  * same chip on this same board. ⚠️ They are a second copy: change one, change
- * the other. The pin list is compared automatically by case P2
- * (OpenPLC_IAPTool/TestCase/tools/check-mirror-sync.ps1, anchor "FMC pin map"),
- * but the timings below are NOT -- those still have to be kept in step by hand.
+ * the other. Case P2 (OpenPLC_Test tools/check_mirror_sync.py) compares the pin
+ * list, the controller settings, the timings and the refresh count, and checks
+ * the timings against the AS4C32M16SB datasheet at the SDCLK the clock tree
+ * gives (variants/STM32H7xx/H743/generic_clock.c: HCLK 200 MHz / 2 = 100 MHz).
  */
 
 #include "OpenPLC_SDRAM.h"

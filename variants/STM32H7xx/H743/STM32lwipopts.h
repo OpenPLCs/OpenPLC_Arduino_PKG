@@ -34,11 +34,64 @@
 #undef LWIP_ETHERNET
 #define LWIP_ETHERNET 1
 
-#undef MEMP_NUM_PBUF
-#define MEMP_NUM_PBUF 16
+/* TCP at full 100 Mbit/s, the bootloader's and the fixture firmware's values
+ * (OpenPLC_BootLoader LWIP/Target/lwipopts.h, decision 254): a 44-segment
+ * window and send buffer, which take nothing fixed -- they live in the 128K
+ * heap above -- plus the segments and pbufs lwIP needs for them. Compared by
+ * case P2 (OpenPLC_Test tools/check_mirror_sync.py). */
+#undef TCP_MSS
+#define TCP_MSS 1460
 
+#undef TCP_WND
+#define TCP_WND 64240
+
+#undef TCP_SND_BUF
+#define TCP_SND_BUF 64240
+
+#undef TCP_SND_QUEUELEN
+#define TCP_SND_QUEUELEN 88
+
+#undef MEMP_NUM_TCP_SEG
+#define MEMP_NUM_TCP_SEG 104
+
+#undef MEMP_NUM_PBUF
+#define MEMP_NUM_PBUF 64
+
+#undef MEMP_NUM_TCP_PCB
+#define MEMP_NUM_TCP_PCB 16
+
+/* Out-of-order segments are kept, at most 8 pbufs per connection: without the
+ * cap the segments queued after one loss can take every Rx pool buffer and the
+ * missing one never arrives (decision 254). */
+#undef TCP_QUEUE_OOSEQ
+#define TCP_QUEUE_OOSEQ 1
+
+#undef TCP_OOSEQ_MAX_PBUFS
+#define TCP_OOSEQ_MAX_PBUFS 8
+
+/* No PBUF_POOL: received frames go into ethernetif.c's own RX_POOL, and nothing
+ * compiled here allocates from PBUF_POOL (only PPP, SLIP and 6LoWPAN would);
+ * each of its buffers took ~1.5 KB of AXI SRAM for nothing (decision 254). */
 #undef PBUF_POOL_SIZE
-#define PBUF_POOL_SIZE 16
+#define PBUF_POOL_SIZE 0
+
+#undef LWIP_STATS
+#define LWIP_STATS 0
+
+/* Also the bootloader's: ICMP checksums made in software, as many listening
+ * PCBs, no raw API (nothing here uses it; echo replies do not need it), no
+ * DHCP host name. */
+#undef CHECKSUM_GEN_ICMP
+#define CHECKSUM_GEN_ICMP 1
+
+#undef MEMP_NUM_TCP_PCB_LISTEN
+#define MEMP_NUM_TCP_PCB_LISTEN 8
+
+#undef LWIP_RAW
+#define LWIP_RAW 0
+
+#undef LWIP_NETIF_HOSTNAME
+#define LWIP_NETIF_HOSTNAME 0
 
 #undef PBUF_POOL_BUFSIZE
 #define PBUF_POOL_BUFSIZE 1524
@@ -48,12 +101,6 @@
 
 #undef MEMP_NUM_SYS_TIMEOUT
 #define MEMP_NUM_SYS_TIMEOUT 20
-
-#undef MEMP_NUM_TCP_SEG
-#define MEMP_NUM_TCP_SEG 16
-
-#undef LWIP_STATS
-#define LWIP_STATS 1
 
 #undef ETHERNET_RMII_MODE_CONFIGURATION
 #define ETHERNET_RMII_MODE_CONFIGURATION 1

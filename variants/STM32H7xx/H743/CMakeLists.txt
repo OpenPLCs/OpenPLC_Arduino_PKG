@@ -20,6 +20,7 @@ target_link_libraries(variant INTERFACE variant_usage)
 
 add_library(variant_bin STATIC EXCLUDE_FROM_ALL
   generic_clock.c
+  mpu_config.c
   PeripheralPins_PLC_H743.c
   PeripheralPins.c
   variant_PLC_H743.cpp

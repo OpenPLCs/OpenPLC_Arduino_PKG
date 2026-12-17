@@ -612,7 +612,7 @@ WEAK const PinMap PinMap_USB_OTG_HS[] = {
  * library switches every entry here to SDMMC, so any extra entry steals a pin.
  * See OpenPLC_Instruction docs/hardware/HARDWARE-FACTS.md, section "microSD". */
 WEAK const PinMap PinMap_SD[] = {
-  {PC_8,      SDMMC1, STM_PIN_DATA(STM_MODE_AF_PP, GPIO_PULLUP, GPIO_AF12_SDIO1)}, // SDMMC1_D0
+  {PC_8,      SDMMC1, STM_PIN_DATA(STM_MODE_AF_PP, GPIO_NOPULL, GPIO_AF12_SDIO1)}, // SDMMC1_D0, no pull as in the fixture firmware
   {PC_12,     SDMMC1, STM_PIN_DATA(STM_MODE_AF_PP, GPIO_NOPULL, GPIO_AF12_SDIO1)}, // SDMMC1_CK
   {PD_2,      SDMMC1, STM_PIN_DATA(STM_MODE_AF_PP, GPIO_NOPULL, GPIO_AF12_SDIO1)}, // SDMMC1_CMD
   {NC,        NP,     0}
