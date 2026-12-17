@@ -60,8 +60,8 @@ static void progLedOff()
  * ---------------------------------------------------------------------- */
 void OpenPLC_KNX_Class::setup(const char* serial, uint16_t mfr_id)
 {
-    /* First, whatever the role: a floating KNX_TX makes the transceiver draw
-     * current from the bus. */
+    /* First, whatever the role: KNX_TX driven high, the bus idle level, so
+     * the line is defined from here on. */
     stknx_phy_park();
 
     /* Enable GPIO clocks before any HAL_GPIO_Init calls */

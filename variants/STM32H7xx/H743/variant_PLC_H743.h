@@ -230,6 +230,8 @@
 
 /*-------- KNX PROGRAMMING INTERFACE --------------------------------------*/
 /* KNX TP: STKNX on PB14 / PA10, bits made by TIM12 / TIM1 (knx_config.h).  */
+/* KNX_TX (PB14) idles HIGH; a logic 0 is a 35 us LOW pulse (one inverting  */
+/* stage after the optocoupler U12). /KNX_RX (PA10) idles high, pulses low. */
 /* Facts: $PROD/docs/hardware/HARDWARE-FACTS.md "KNX 接口", "PG9 就是 BOOT0 网" */
 #define KNX_PROG_KEY    PG9    /* Programming button, pressed = high; BOOT0 net */
 #define KNX_PROG_LED    PG11   /* Programming LED line - no LED fitted     */

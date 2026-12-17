@@ -84,7 +84,7 @@ public:
     /* Call once in setup().
      *   serial     - order number of the ETS product, first 10 characters used (e.g. "OPENPLC-TP")
      *   mfr_id     - KNX manufacturer ID (default 0x00FA: listed in ETS as "KNX Association", the shared test ID)
-     * Drives KNX_TX (PB14) low, configures the prog-button interrupt on PG9
+     * Drives KNX_TX (PB14) high (bus idle), configures the prog-button interrupt on PG9
      * and the prog-mode LED (the system LED, PE2), loads the ETS data.
      * Does NOT start the stack - call start() after registering group objects. */
     void setup(const char* serial = "OPENPLC-TP",

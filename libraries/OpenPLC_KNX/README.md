@@ -73,8 +73,9 @@ Object numbers (`KNX_OBJ_RELAY1_SWITCH` …) and `OPENPLC_KNX_ORDER_NUMBER` come
 ## The TP bus
 
 The STKNX is a bare TP1 transceiver, not a TP-UART: the library makes the bits
-itself. TIM12 channel 1 puts each logical 0 on `KNX_TX` (PB14) as a 35 µs pulse
-in a 104 µs bit period, and TIM1 channel 3 timestamps every pulse on `KNX_RX`
+itself. TIM12 channel 1 puts each logical 0 on `KNX_TX` (PB14) as a 35 µs low pulse
+in a 104 µs bit period (PB14 idles high: the transmit circuit inverts once
+more after the optocoupler U12), and TIM1 channel 3 timestamps every pulse on `KNX_RX`
 (PA10). Characters, frames, the acknowledge 15 bit times after a frame,
 repetitions and collision handling all run inside those two timer interrupts,
 so a slow `loop()` does not make the board miss an acknowledge.
@@ -82,8 +83,8 @@ so a slow `loop()` does not make the board miss an acknowledge.
 **Using this library reserves TIM1 and TIM12.** Do not use them for PWM or
 anything else in the same sketch.
 
-`KNX.setup()` drives PB14 low first thing, whatever the role: a floating
-PB14 makes the transceiver draw current from the bus.
+`KNX.setup()` drives PB14 high, the bus idle level, first thing, whatever the
+role. The bootloader already leaves it there at power-up.
 
 ## Board facts the examples rely on
 

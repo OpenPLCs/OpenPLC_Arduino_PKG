@@ -10,8 +10,9 @@
 
 #include "stknx_tp1.h"
 
-/* KNX_TX as a plain output driven low - the transceiver's idle. A floating
- * KNX_TX makes the STKNX draw current from the bus. */
+/* KNX_TX as a plain output driven high - the transceiver's idle (the TX
+ * chain inverts once more after the optocoupler U12, so PB14 high = STKNX
+ * pin 24 low). A logic 0 is a 35 us low pulse. */
 void stknx_phy_park(void);
 
 /* Takes TIM1 and TIM12 and starts the bit engine for l. false = already running. */

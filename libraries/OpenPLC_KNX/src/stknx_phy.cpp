@@ -40,7 +40,8 @@ void stknx_phy_park(void)
     GPIO_InitTypeDef g = {};
 
     __HAL_RCC_GPIOB_CLK_ENABLE();
-    HAL_GPIO_WritePin(KNX_TP_TX_PORT, KNX_TP_TX_PIN, GPIO_PIN_RESET);
+    /* Output data first: the pin is high the moment it becomes an output. */
+    HAL_GPIO_WritePin(KNX_TP_TX_PORT, KNX_TP_TX_PIN, GPIO_PIN_SET);
     g.Pin   = KNX_TP_TX_PIN;
     g.Mode  = GPIO_MODE_OUTPUT_PP;
     g.Pull  = GPIO_NOPULL;
@@ -71,20 +72,27 @@ bool stknx_phy_start(stknx_link_t *l)
     s_rx->attachInterrupt(3, on_pulse);
     s_rx->setInterruptPriority(KNX_TP_IRQ_PRIORITY, 0);
 
-    /* Transmit: PWM mode 1, so CCR1 is the pulse width and 0 holds the line low. */
+    /* Transmit: PWM mode 1, so CCR1 is the pulse width and 0 holds the line
+     * idle. The output is inverted (CC1P): the reference is active during the
+     * pulse, and KNX_TX idles high and pulses low. HardwareTimer::setMode()
+     * always configures active high, and resume() only enables the channel,
+     * so the polarity is set here, between the two. */
     s_ticks_per_us = s_tx->getTimerClkFreq() / 1000000u;
     s_tx->pause();
     s_tx->setPrescaleFactor(1);
     s_tx->setOverflow(STKNX_BIT_US * s_ticks_per_us, TICK_FORMAT);
     s_tx->setMode(1, TIMER_OUTPUT_COMPARE_PWM1, NC);
     s_tx->setCaptureCompare(1, 0, TICK_COMPARE_FORMAT);
+    KNX_TP_TX_TIM->CCER |= TIM_CCER_CC1P;
     s_tx->attachInterrupt(on_bit);
     s_tx->setInterruptPriority(KNX_TP_IRQ_PRIORITY, 0);
 
     s_rx->resume();
     s_tx->resume();
 
-    /* Pins last: the channel is already driving low when PB14 is handed over. */
+    /* Pins last: the channel is already driving high (idle) when PB14 is
+     * handed over, the level the GPIO output holds, so the switch is not an
+     * edge. */
     g.Pin       = KNX_TP_RX_PIN;
     g.Mode      = GPIO_MODE_AF_PP;
     g.Pull      = GPIO_PULLUP;   /* no pull-up on the board for this line */
